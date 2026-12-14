@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deutsch · 한국어 Memory</title>
+  <style rel="stylesheet" crossorigin>*{box-sizing:border-box}body{color:#183044;background:#f4f6f8;margin:0;font-family:Malgun Gothic,Noto Sans KR,Apple SD Gothic Neo,Arial,sans-serif}#app{max-width:1100px;margin:0 auto;padding:16px}.menu{text-align:center;max-width:340px;margin:80px auto}.menu h1{margin-bottom:4px}.menu p{margin-top:0;margin-bottom:24px}.menu label{text-align:left;margin-bottom:6px;display:block}.menu select,.menu button{width:100%;margin-bottom:14px;padding:10px;font-size:16px}.menu button,.overlay button{color:#fff;cursor:pointer;background:#34495e;border:none;border-radius:6px}.menu button:hover,.overlay button:hover{background:#52677c}.header{justify-content:space-between;align-items:center;margin-bottom:12px;display:flex}.header h2{margin:0}.header .stats{font-size:16px}.board{gap:8px;display:grid}.card{color:#fff;cursor:pointer;word-break:keep-all;background:#34495e;border:none;border-radius:8px;min-height:80px;padding:6px;font-family:inherit;font-size:20px;font-weight:700;transition:background .15s}.card:hover{background:#52677c}.card.flipped{color:#183044;cursor:default;font-size:15px}.card.de{background:#d9ecff}.card.ko{background:#ffe6cf}.card.matched{background:#c8f2d0}.card.flipped:hover,.card.matched:hover{filter:none}.overlay{background:#00000080;justify-content:center;align-items:center;display:flex;position:fixed;inset:0}.overlay .box{text-align:center;background:#fff;border-radius:10px;padding:28px 36px}.overlay button{margin:6px;padding:10px 20px;font-size:16px}.menu input[type=text]{width:100%;margin-bottom:10px;padding:10px;font-size:16px}.header .stats{flex-wrap:wrap;justify-content:flex-end;gap:10px;display:flex}.player{background:#e4e9ee;border-radius:6px;padding:4px 10px}.player.active{color:#fff;background:#34495e;font-weight:700}.exit-btn{color:#fff;cursor:pointer;background:#e74c3c;border:none;border-radius:8px;margin-left:auto;padding:12px 28px;font-size:1.2rem;font-weight:700}.exit-btn:hover{background:#c0392b}.practice{text-align:center;max-width:600px;margin:0 auto;padding:20px}.practice .sub{color:#666}.quiz-item{border:1px solid #ddd;border-radius:10px;margin:20px 0;padding:16px}.quiz-item .chosung{letter-spacing:8px;margin-bottom:12px;font-size:2.4rem;font-weight:700}.show-answer{cursor:pointer;padding:8px 20px}.quiz-item .answer{margin-top:12px;font-size:1.4rem;font-weight:700}.quiz-item .answer small{color:#555;font-weight:400}.practice-back{cursor:pointer;margin-top:10px;padding:12px 28px}
+/*$vite$:1*/</style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- 순서 중요: 먼저 쓰이는 파일부터 불러옵니다 -->
+                                  <script>
+"use strict";
+// [독일어, 한국어] 쌍 - 주제: 나라
+const THEME_COUNTRIES = [
+  ["Südkorea", "한국"], 
+  ["die USA", "미국"], 
+  ["Deutschland", "독일"],
+  ["Vietnam", "베트남"], 
+  ["die Schweiz", "스위스"],
+  ["Japan", "일본"],
+  ["Australien", "호주"], 
+  ["Österreich", "오스트리아"],
+  ["das Land", "나라"], 
+  ["die Niederlande", "네덜란드"], 
+  ["Belgien", "벨기에"],
+  ["England", "영국"], 
+  ["Spanien", "스페인"], 
+  ["Polen", "폴란드"],
+  ["Schweden", "스웨덴"], 
+  ["Finnland", "핀란드"], 
+  ["Indonesien", "인도네시아"],
+  ["China", "중국"],
+  ["Norwegen", "노르웨이"], 
+  ["Dänemark", "덴마크"], 
+  ["Frankreich", "프랑스"],
+  ["Tschechien", "체코"], 
+  ["Italien", "이탈리아"], 
+  ["Argentinien", "아르헨티나"],
+  ["Russland", "러시아"],
+  ["die Ukraine", "우크라이나"], 
+  ["Taiwan", "대만"],
+  ["Griechenland", "그리스"], 
+  ["die Türkei", "터키"], 
+  ["Kroatien", "크로아티아"],
+  ["Island", "아이슬란드"], 
+  ["Kanada", "캐나다"], 
+  ["Neuseeland", "뉴질랜드"],
+  ["Mexiko", "멕시코"], 
+  ["Indien", "인도"], 
+  ["die Philippinen", "필리핀"],
+  ["Singapur", "싱가폴"], 
+  ["Thailand", "태국"], 
+  ["Brasilien", "브라질"],
+  ["Monaco", "모나코"], 
+  ["Portugal", "포르투갈"], 
+  ["Ungarn", "헝가리"],
+  ["Nepal", "네팔"], 
+  ["Person", "사람"],
+  ["Ägypten", "이집트"],
+  ["Marokko", "모로코"],
+  ["Kenia", "케냐"], 
+  ["die Mongolei", "몽골"], 
+  ["Chile", "칠레"],
+  ["Irland", "아일랜드"]
+];
+;
+// [독일어, 한국어] 쌍
+const THEME_JOBS = [
+  ["der Lehrer", "선생님"],
+  ["der Schüler", "학생"],
+  ["die Hausfrau", "주부"],
+  ["der Journalist", "기자"],
+  ["der Feuerwehrmann", "소방관"],
+  ["der Polizist", "경찰"],
+  ["der Angestellte", "회사원"],
+  ["der Komiker", "코미디언"],
+  ["der Student", "대학생"],
+  ["der Sänger", "가수"],
+  ["der Schauspieler", "영화배우"],
+  ["der Arzt", "의사"],
+  ["der Krankenpfleger", "간호사"],
+  ["der Anwalt", "변호사"],
+  ["der Sportler", "운동선수"],
+  ["der Verkäufer", "점원"],
+  ["der Hotelier", "호텔리어"],
+  ["der Designer", "디자이너"],
+  ["der Koch", "요리사"],
+  ["der Bankangestellte", "은행원"],
+  ["der Fußballspieler", "축구선수"],
+  ["der Barista", "바리스타"],
+  ["der Programmierer", "프로그래머"],
+  ["der Ingenieur", "엔지니어"],
+  ["das Model", "모델"],
+  ["der Pilot", "파일럿"],
+  ["der Trainer", "트레이너"],
+  ["der Florist", "플로리스트"],
+  ["der Stylist", "스타일리스트"],
+  ["der Influencer", "인플루언서"],
+  ["der YouTuber", "유튜버"],
+  ["der Make-up-Artist", "메이크업 아티스트"],
+  ["der Hairstylist", "헤어 디자이너"],
+  ["der Unternehmensberater", "컨설턴트"],
+  ["der psychologische Berater", "카운슬러"],
+  ["der Manager", "매니저"],
+  ["der Produzent", "프로듀서"],
+  ["der Barkeeper", "바텐더"],
+  ["der Datenwissenschaftler", "데이터 사이언티스트"],
+  ["der Marketer", "마케터"],
+  ["der Werbetexter", "카피라이터"],
+  ["der Museumsführer", "도슨트"],
+  ["der Vertriebsmitarbeiter", "세일즈맨"],
+  ["der Innenarchitekt", "인테리어 디자이너"],
+  ["der Tänzer", "댄서"],
+  ["der Kosmetiker", "미용사"],
+  ["der Schriftsteller", "작가"],
+  ["der Golfspieler", "골프선수"],
+  ["der Baseballspieler", "야구선수"],
+  ["der Basketballspieler", "농구선수"]
+];
+;
+// [독일어, 한국어] 쌍 - 주제: 물건
+const THEME_OBJECTS = [
+  ["der Computer", "컴퓨터"],
+  ["der Schreibtisch", "책상"],
+  ["der Stuhl", "의자"],
+  ["das Bett", "침대"],
+  ["die Karte", "지도"],
+  ["die Tafel", "칠판"],
+  ["die Tasche", "가방"],
+  ["das Heft", "공책"],
+  ["der Kugelschreiber", "볼펜"],
+  ["der Bleistift", "연필"],
+  ["die Tasse", "컵"],
+  ["das Buch", "책"],
+  ["das Geld", "돈"],
+  ["der Hut", "모자"],
+  ["die Kleidung", "옷"],
+  ["das Handy", "핸드폰"],
+  ["der Fernseher", "티비"],
+  ["der Esstisch", "식탁"],
+  ["der Kühlschrank", "냉장고"],
+  ["die Brille", "안경"],
+  ["die Uhr", "시계"],
+  ["der Baum", "나무"],
+  ["die Blume", "꽃"],
+  ["das Sofa", "소파"],
+  ["das Portemonnaie", "지갑"],
+  ["das Foto", "사진"],
+  ["das Shampoo", "샴푸"],
+  ["die Zahnbürste", "칫솔"],
+  ["das Toilettenpapier", "휴지"],
+  ["die Kinokarte", "영화표"],
+  ["die Geburtstagskarte", "생일카드"],
+  ["das Geschenk", "선물"],
+  ["das Waschmittel", "세제"],
+  ["die Einladungskarte", "초대장"],
+  ["der Reisepass", "여권"],
+  ["das Bild", "그림"],
+  ["das Klavier", "피아노"],
+  ["die Geige", "바이올린"],
+  ["das Kleid", "원피스"],
+  ["der Rock", "치마"],
+  ["die Hose", "바지"],
+  ["das Hemd", "셔츠"],
+  ["der Mantel", "코트"],
+  ["das Holz", "목재"],
+  ["die Waschmaschine", "세탁기"],
+  ["der Aufzug", "엘리베이터"],
+  ["der Winter", "겨울"],
+  ["der Löffel", "숟가락"],
+  ["die Essstäbchen", "젓가락"],
+  ["die Kosmetik", "화장품"]
+];
+
+;
+// [독일어, 한국어] 쌍
+const THEME_PLACES = [
+  ["die Schule", "학교"],
+  ["das Klassenzimmer", "교실"],
+  ["die Toilette", "화장실"],
+  ["das Schlafzimmer", "침실"],
+  ["das Kino", "영화관"],
+  ["die Buchhandlung", "서점"],
+  ["die Bibliothek", "도서관"],
+  ["die Bank", "은행"],
+  ["der Park", "공원"],
+  ["das Zuhause", "집"],
+  ["die Küche", "부엌"],
+  ["das Unternehmen", "회사"],
+  ["der Supermarkt", "마트"],
+  ["das Krankenhaus", "병원"],
+  ["die Post", "우체국"],
+  ["die Apotheke", "약국"],
+  ["das Café", "카페"],
+  ["der Obstladen", "과일 가게"],
+  ["der Gemüseladen", "채소 가게"],
+  ["das Fitnessstudio", "헬스클럽"],
+  ["die Bäckerei", "빵집"],
+  ["das Hotel", "호텔"],
+  ["der Freizeitpark", "놀이공원"],
+  ["das Restaurant", "식당"],
+  ["das Gebäude", "건물"],
+  ["das Bekleidungsgeschäft", "옷 가게"],
+  ["der Convenience-Store", "편의점"],
+  ["das Schwimmbad", "수영장"],
+  ["das Büro", "사무실"],
+  ["das Kaufhaus", "백화점"],
+  ["das Wohnzimmer", "거실"],
+  ["das Zimmer", "방"],
+  ["die Heimatstadt", "고향"],
+  ["der Blumenladen", "꽃집"],
+  ["der Berg", "산"],
+  ["das Meer", "바다"],
+  ["die Bushaltestelle", "버스 정류장"],
+  ["der Bahnhof", "기차역"],
+  ["der Flughafen", "공항"],
+  ["das Schuhgeschäft", "신발 가게"],
+  ["die Karaoke-Bar", "노래방"],
+  ["das Kunstmuseum", "미술관"],
+  ["das Museum", "박물관"],
+  ["der Konzertsaal", "콘서트장"],
+  ["der Markt", "시장"],
+  ["das Studentenwohnheim", "기숙사"],
+  ["die U-Bahn-Station", "지하철역"],
+  ["das Badehaus", "찜질방"],
+  ["das beliebte Restaurant", "맛집"],
+  ["die Drogerie", "드럭 스토어"]
+];
+;
+// [독일어, 한국어] 쌍 - 주제: 동사
+const THEME_VERBS = [
+  ["lernen", "공부하다"],
+  ["treffen", "만나다"],
+  ["gehen", "가다"],
+  ["kommen", "오다"],
+  ["sein", "있다"],
+  ["fehlen", "없다"],
+  ["wohnen", "살다"],
+  ["hören", "듣다"],
+  ["schreiben", "쓰다"],
+  ["sprechen", "말하다"],
+  ["lesen", "읽다"],
+  ["sehen", "보다"],
+  ["hineinlegen", "넣다"],
+  ["schicken", "보내다"],
+  ["geben", "주다"],
+  ["trinken", "마시다"],
+  ["essen", "먹다"],
+  ["laufen", "달리다"],
+  ["fahren", "타다"],
+  ["aussteigen", "내리다"],
+  ["überqueren", "건너다"],
+  ["geradeaus gehen", "쭉 가다"],
+  ["links abbiegen", "좌회전 하다"],
+  ["rechts abbiegen", "우회전 하다"],
+  ["sich unterhalten", "이야기 하다"],
+  ["unterrichten", "가르치다"],
+  ["bekommen", "받다"],
+  ["Stress abbauen", "스트레스를 풀다"],
+  ["warten", "기다리다"],
+  ["mögen", "좋아하다"],
+  ["kaufen", "사다"],
+  ["helfen", "도와주다"],
+  ["Sport treiben", "운동하다"],
+  ["reisen", "여행하다"],
+  ["spazieren gehen", "산책하다"],
+  ["nicht mögen", "싫어하다"],
+  ["annehmen", "받다 (수락하다)"],
+  ["tun", "하다"],
+  ["mitnehmen", "가져가다"],
+  ["hineingehen", "들어가다"],
+  ["hereinkommen", "들어오다"],
+  ["fotografieren", "사진을 찍다"],
+  ["kochen", "요리하다"],
+  ["telefonieren", "전화하다"],
+  ["wandern", "등산하다"],
+  ["aufstehen", "일어나다"],
+  ["schlafen", "자다"],
+  ["herstellen", "만들다"],
+  ["bestellen", "주문하다"],
+  ["sich ausruhen", "쉬다"]
+];
+
+;
+// [독일어, 한국어] 쌍 - 주제: 형용사
+const THEME_ADJECTIVES = [
+  ["groß", "크다"],
+  ["breit", "넓다"],
+  ["klein", "작다"],
+  ["eng", "좁다"],
+  ["zahlreich", "많다"],
+  ["wenig", "적다"],
+  ["hübsch", "예쁘다"],
+  ["gut", "좋다"],
+  ["niedlich", "귀엽다"],
+  ["klar", "맑다"],
+  ["bewölkt", "흐리다"],
+  ["heiß", "덥다"],
+  ["kalt", "춥다"],
+  ["laut", "시끄럽다"],
+  ["schmutzig", "더럽다"],
+  ["kühl", "시원하다"],
+  ["warm", "따뜻하다"],
+  ["sauber", "깨끗하다"],
+  ["ruhig", "조용하다"],
+  ["anstrengend", "힘들다"],
+  ["frei", "한가하다"],
+  ["beschäftigt", "바쁘다"],
+  ["lecker", "맛있다"],
+  ["nicht lecker", "맛없다"],
+  ["scharf", "맵다"],
+  ["salzig", "짜다"],
+  ["süß", "달다"],
+  ["fade", "싱겁다"],
+  ["bitter", "쓰다"],
+  ["hungrig", "배가 고프다"],
+  ["durstig", "목이 마르다"],
+  ["satt", "배가 부르다"],
+  ["teuer", "비싸다"],
+  ["billig", "싸다"],
+  ["schwer", "무겁다"],
+  ["leicht", "가볍다"],
+  ["einfach", "쉽다"],
+  ["schwierig", "어렵다"],
+  ["kompliziert", "복잡하다"],
+  ["weit entfernt", "멀다"],
+  ["nah", "가깝다"],
+  ["langweilig", "지루하다"],
+  ["bequem", "편하다"],
+  ["berühmt", "유명하다"],
+  ["notwendig", "필요하다"],
+  ["hoch", "높다"],
+  ["niedrig", "낮다"],
+  ["lang", "길다"],
+  ["kurz", "짧다"],
+  ["fröhlich", "즐겁다"]
+];
+
+;
+// [독일어, 한국어] 쌍 - 주제: 문법
+const THEME_GRAMMAR = [
+  ["was", "무슨 / 뭐 / 무엇"],
+  ["welche(r/s)", "어느"],
+  ["wer", "누구"],
+  ["wie", "어떻게"],
+  ["wohin", "어디로"],
+  ["wann", "언제"],
+  ["wo", "어디 (장소)"],
+  ["warum", "왜"],
+  ["wie viel", "얼마"],
+  ["um wie viel Uhr", "몇 시"],
+  ["wie sehr", "얼마나"],
+  ["und", "그리고"],
+  ["aber", "근데 / 하지만"],
+  ["deshalb", "그래서"],
+  ["dann", "그럼"],
+  ["oder", "아니면"],
+  ["auch (Partikel)", "- 도"],
+  ["wenn", "만약에"],
+  ["denn", "왜냐하면"],
+  ["nachdem", "은 후에"],
+  ["bevor", "기 전에"],
+  ["Subjektpartikel (Nominativ)", "은 / 는 / 이 / 가"],
+  ["Objektpartikel (Akkusativ)", "을 / 를"],
+  ["und / mit (Aufzählung)", "하고 / 와 / 과 / (이)랑"],
+  ["Genitivpartikel", "의"],
+  ["Dativpartikel", "에게 / 한테"],
+  ["von jemandem (Herkunft)", "에게서 / 한테서"],
+  ["Orts-/Richtungspartikel", "에 / 에서"],
+  ["Richtungs-/Mittelpartikel", "(으)로"],
+  ["nur", "만"],
+  ["Zeitfrequenzpartikel (alle)", "시간 + 마다"],
+  ["als (Vergleich)", "- 보다"],
+  ["von (ab)", "부터"],
+  ["bis", "까지"],
+  ["Verbendung für „und“", "- 고"],
+  ["jener + Nomen", "저 + 명사"],
+  ["dieser + Nomen", "이 + 명사"],
+  ["jenes / das dort", "저것 / 저거"],
+  ["dieses / das hier", "이것 / 이거"],
+  ["hier", "여기"],
+  ["dort", "저기"],
+  ["nicht besonders", "별로"],
+  ["für die Dauer von", "시간 + 동안"],
+  ["wie / gemeinsam", "- 같이"],
+  ["wie alt", "몇 살"],
+  ["welcher Tag / wie viele Tage", "며칠"],
+  ["wie viele Jahre", "몇 년"],
+  ["zu diesem Zeitpunkt", "이때"],
+  ["zu jener Zeit", "그때"],
+  ["auf diese Weise", "이렇게"]
+];
+
+;
+
+/**
+ * 테마 목록. 새 테마를 추가하려면
+ * 1) themes/ 폴더에 단어 파일을 만들고 (예: THEME_FAMILY)
+ * 2) index.html에 script 줄을 넣고
+ * 3) 아래 THEMES에 한 줄 추가하면 됩니다.
+ */
+
+const CEFR_LEVELS = ["A1-A2"];
+
+const THEMES = {
+  countries:  { cefr: "A1-A2", label: "나라 (Länder)",    words: THEME_COUNTRIES },
+  jobs:       { cefr: "A1-A2", label: "직업 (Berufe)",    words: THEME_JOBS },
+  objects:    { cefr: "A1-A2", label: "물건 (Gegenstände)",  words: THEME_OBJECTS },
+  places:     { cefr: "A1-A2", label: "장소 (Orte)",      words: THEME_PLACES },
+  verbs:      { cefr: "A1-A2", label: "동사 (Verben)",     words: THEME_VERBS },
+  adjectives: { cefr: "A1-A2", label: "형용사 (Adjektive)", words: THEME_ADJECTIVES },
+  grammar:    { cefr: "A1-A2", label: "문법 (Grammatik)",  words: THEME_GRAMMAR },
+};
+;
+
+/** 카드 1장: 글자, 언어(de/ko), 짝 번호, 상태만 가진다 */
+class Card {
+  constructor(text, language, pairId) {
+    if (language !== "de" && language !== "ko") {
+      throw new Error("language는 'de' 또는 'ko'여야 합니다");
+    }
+    this.text = String(text);
+    this.language = language;
+    this.pairId = pairId;
+    this.isFlipped = false;
+    this.isMatched = false;
+  }
+}
+
+;
+
+/** 단어 쌍으로 카드를 만들고 섞는다 (Card, WORDS 필요) */
+class Deck {
+  constructor(words = WORDS) {
+    this.words = words;
+  }
+
+  static shuffle(array) {
+    const a = [...array];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  build(numCards) {
+    const requested = Number.parseInt(numCards, 10) || 0;
+    const pairCount = Math.min(Math.floor(Math.max(0, requested) / 2), this.words.length);
+    const selected = Deck.shuffle(this.words).slice(0, pairCount);
+    const cards = [];
+    selected.forEach(([german, korean], pairId) => {
+      cards.push(new Card(german, "de", pairId));
+      cards.push(new Card(korean, "ko", pairId));
+    });
+    return Deck.shuffle(cards);
+  }
+}
+;
+
+/** 플레이어 1명: 이름과 점수, 시도 횟수 */
+class Player {
+  constructor(name) {
+    this.name = name;
+    this.score = 0;
+    this.tries = 0;
+  }
+}
+;
+
+/** 화면과 무관한 게임 규칙 (점수, 선택, 매칭 판정) */
+class GameLogic {
+  constructor(cards, players) {
+    this.cards = [...cards];
+    this.players = players;
+    this.currentIndex = 0;
+    this.selected = [];
+    this.inputLocked = false;
+    this.startTime = null;
+    this.endTime = null;
+  }
+
+  get currentPlayer() {
+    return this.players[this.currentIndex];
+  }
+
+  get finished() {
+    return this.cards.length > 0 && this.cards.every((c) => c.isMatched);
+  }
+
+  /** 최고 점수를 가진 플레이어 목록 (동점이면 여러 명) */
+  get winners() {
+    const max = Math.max(...this.players.map((p) => p.score));
+    return this.players.filter((p) => p.score === max);
+  }
+
+  /** 'first' | 'match' | 'mismatch' | 'ignored' 반환 */
+  selectCard(index) {
+    if (this.inputLocked || this.finished) return "ignored";
+    const card = this.cards[index];
+    if (!card) return "ignored";
+    if (card.isMatched || card.isFlipped) return "ignored";
+
+
+    if (this.startTime === null) this.startTime = Date.now();
+    card.isFlipped = true;
+    this.selected.push(card);
+    if (this.selected.length === 1) return "first";
+
+    const player = this.currentPlayer;
+    player.tries++;
+
+    const [a, b] = this.selected;
+    if (a.pairId === b.pairId && a.language !== b.language) {
+      a.isMatched = b.isMatched = true;
+      player.score++;
+      this.selected = [];
+      if (this.finished) this.endTime = Date.now();
+      return "match";
+    }
+    this.inputLocked = true;
+    return "mismatch";
+  }
+
+  resolveMismatch() {
+    if (!this.inputLocked) return;
+    this.selected.forEach((c) => {
+      if (!c.isMatched) c.isFlipped = false;
+    });
+    this.selected = [];
+    this.inputLocked = false;
+    this.currentIndex = (this.currentIndex + 1) % this.players.length;
+  }
+
+  /** 걸린 시간(초). 진행 중이면 현재까지, 끝났으면 최종 시간 */
+  get elapsedSeconds(){
+    if (!this.startTime) return 0;
+    const end = this.endTime ?? Date.now();
+    return Math.floor((end - this.startTime) / 1000);
+  }
+}
+;
+
+/** 시작 화면: 카드 수 선택 */
+class StartMenu {
+  static DIFFICULTIES = [
+    { count: 20,  label: "Very Easy (20장)" },
+    { count: 40,  label: "Easy (40장)" },
+    { count: 60,  label: "Normal (60장)" },
+    { count: 80,  label: "Hard (80장)" },
+    { count: 100, label: "Very Hard (100장)" },
+  ];
+  static MAX_PLAYERS = 4;
+
+  constructor(root, onStart) {
+    this.root = root;
+    this.onStart = onStart;
+    this.render();
+  }
+
+  render() {
+    this.root.innerHTML = "";
+    const menu = document.createElement("div");
+    menu.className = "menu";
+    menu.innerHTML = `
+      <h1>한국어 · Deutsch</h1>
+      <p>단어 짝을 찾아 보세요! <br>(Finden Sie die passenden Wortpaare!)</p>
+
+      <label for="cefr">언어 수준 (Niveau)</label>
+      <select id="cefr">
+        ${CEFR_LEVELS.map((c) => `<option value="${c}">${c}</option>`).join("")}
+      </select>
+
+      <label for="theme">주제 (Thema)</label>
+      <select id="theme">
+        ${Object.entries(THEMES).map(([key, t]) => `<option value="${key}">${t.label}</option>`).join("")}
+      </select>
+
+      <label for="difficulty">난이도 (Schwierigkeitsgrad)</label>
+      <select id="difficulty">
+        ${StartMenu.DIFFICULTIES.map((d) => `<option value="${d.count}"${d.count === 40 ? " selected" : ""}>${d.label}</option>`).join("")}
+      </select>
+
+      <label for="players">플레이어 수 (Spieleranzahl)</label>
+      <select id="players">
+        ${Array.from({ length: StartMenu.MAX_PLAYERS }, (_, i) => `<option value="${i + 1}">${i + 1}명</option>`).join("")}
+      </select>
+
+      <div id="names"></div>
+      <button id="start">게임 시작 (Game starten)</button>`;
+    this.root.appendChild(menu);
+
+    const playersSelect = menu.querySelector("#players");
+    const renderNames = () => this.renderNameInputs(menu, Number(playersSelect.value));
+    playersSelect.addEventListener("change", renderNames);
+    renderNames();
+
+    const cefrSelect = menu.querySelector("#cefr");
+    const themeSelect = menu.querySelector("#theme");
+    const renderThemes = () => {
+      themeSelect.innerHTML = Object.entries(THEMES)
+        .filter(([, t]) => t.cefr === cefrSelect.value)
+        .map(([key, t]) => `<option value="${key}">${t.label}</option>`)
+        .join("");
+    };
+    cefrSelect.addEventListener("change", renderThemes);
+    renderThemes();
+
+    menu.querySelector("#start").addEventListener("click", () => {
+      const names = [...menu.querySelectorAll("#names input")].map(
+        (input, i) => input.value.trim() || `플레이어 ${i + 1}`
+      );
+      this.onStart({
+        count: Number(menu.querySelector("#difficulty").value),
+        themeKey: menu.querySelector("#theme").value,
+        cefr: menu.querySelector("#cefr").value,
+        names,
+      });
+    });
+  }
+
+  /** 플레이어 수가 2명 이상일 때만 이름 입력칸을 보여 준다 */
+  renderNameInputs(menu, n) {
+    const box = menu.querySelector("#names");
+    box.innerHTML = "";
+    for (let i = 0; i < n; i++) {
+      const input = document.createElement("input");
+      input.type = "text";
+      input.placeholder = `플레이어 ${i + 1} ID`;
+      input.maxLength = 12;
+      box.appendChild(input);
+    }
+  }
+}
+;
+
+/** 최고 기록을 브라우저(localStorage)에 저장하고 불러온다 */
+class RecordStore {
+  static KEY = "memory-game-records";
+
+  static loadAll() {
+    try {
+      return JSON.parse(localStorage.getItem(RecordStore.KEY)) || {};
+    } catch {
+      return {};
+    }
+  }
+
+  /** 설정(주제+카드 수)마다 따로 기록한다 */
+  static makeKey(themeKey, count) {
+    return `${themeKey}-${count}`;
+  }
+
+  static get(themeKey, count) {
+    return RecordStore.loadAll()[RecordStore.makeKey(themeKey, count)] || null;
+  }
+
+  /**
+   * 새 기록이 최고 기록이면 저장하고 true 반환.
+   * 기준: 시도 횟수가 적을수록 좋고, 같으면 시간이 짧을수록 좋다.
+   */
+  static saveIfBest(themeKey, count, tries, seconds) {
+    const all = RecordStore.loadAll();
+    const key = RecordStore.makeKey(themeKey, count);
+    const old = all[key];
+    const better =
+      !old || tries < old.tries || (tries === old.tries && seconds < old.seconds);
+    if (better) {
+      all[key] = { tries, seconds, date: new Date().toLocaleDateString() };
+      localStorage.setItem(RecordStore.KEY, JSON.stringify(all));
+    }
+    return better;
+  }
+}
+;
+
+/** 한국어 초성 추출 + 연습 문제 만들기 (화면과 무관) */
+class Chosung {
+  static LIST = [
+    "ㄱ", "ㄲ", "ㄴ", "ㄷ", "ㄸ", "ㄹ", "ㅁ", "ㅂ", "ㅃ", "ㅅ",
+    "ㅆ", "ㅇ", "ㅈ", "ㅉ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ",
+  ];
+
+  /** "사과" -> "ㅅㄱ". 한글이 아닌 글자(공백, 괄호, 숫자 등)는 그대로 둔다 */
+  static extract(text) {
+    return [...text]
+      .map((ch) => {
+        const code = ch.charCodeAt(0);
+        if (code < 0xac00 || code > 0xd7a3) return ch;
+        return Chosung.LIST[Math.floor((code - 0xac00) / 588)];
+      })
+      .join("");
+  }
+
+  /** cards에서 한국어/독일어 짝을 모아 count개를 랜덤으로 뽑는다 */
+  static buildQuiz(cards, count = 5) {
+    const pairs = new Map();
+    for (const card of cards) {
+      if (!pairs.has(card.pairId)) pairs.set(card.pairId, {});
+      pairs.get(card.pairId)[card.language] = card.text;
+    }
+    const list = [...pairs.values()].filter((p) => p.ko && p.de);
+
+    // Fisher-Yates 셔플
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    return list.slice(0, count).map((p) => ({
+      ko: p.ko,
+      de: p.de,
+      chosung: Chosung.extract(p.ko),
+    }));
+  }
+}
+;
+
+/** 게임 화면: GameLogic의 상태를 화면에 그린다 (Deck, GameLogic, Player 필요) */
+class GameGUI {
+  static MISMATCH_DELAY_MS = 1000;
+
+  /** settings = { count, themeKey, names } */
+  constructor(root, settings, onExit) {
+    this.root = root;
+    this.settings = settings;
+    this.onExit = onExit;
+    const deck = new Deck(THEMES[settings.themeKey].words);
+    const players = settings.names.map((name) => new Player(name));
+    this.logic = new GameLogic(deck.build(settings.count), players);
+    this.buttons = [];
+    this.buildLayout();
+    this.refreshAll();
+  }
+
+  buildLayout() {
+    this.root.innerHTML = "";
+
+    const header = document.createElement("div");
+    header.className = "header";
+    header.innerHTML = `
+      <h2>${THEMES[this.settings.themeKey].label}</h2>
+      <div class="stats"></div>
+      <button class="exit-btn">종료</button>`;
+    this.stats = header.querySelector(".stats");
+    header.querySelector(".exit-btn").addEventListener("click", () => this.exitGame());
+    this.root.appendChild(header);
+
+    this.timer = setInterval(() => this.refreshAll(), 1000);
+
+    const total = this.logic.cards.length;
+    const cols = Math.min(10, Math.max(4, Math.ceil(Math.sqrt(Math.max(1, total) * 1.45))));
+    this.board = document.createElement("div");
+    this.board.className = "board";
+    this.board.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    this.root.appendChild(this.board);
+
+    this.buttons = this.logic.cards.map((_, index) => {
+      const btn = document.createElement("button");
+      btn.className = "card";
+      btn.addEventListener("click", () => this.onCardClick(index));
+      this.board.appendChild(btn);
+      return btn;
+    });
+  }
+
+  refreshAll() {
+    const s = this.logic.elapsedSeconds;
+    const time = `⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    this.stats.innerHTML =
+      this.logic.players
+        .map((p) => {
+          const active = p === this.logic.currentPlayer ? " active" : "";
+          return `<span class="player${active}">${p.name}: ${p.score}점 (시도 ${p.tries})</span>`;
+        })
+        .join("") + `<span class="player">${time}</span>`;
+    this.logic.cards.forEach((card, i) => this.refreshCard(i));
+  }
+
+  refreshCard(index) {
+    const card = this.logic.cards[index];
+    const btn = this.buttons[index];
+    const visible = card.isFlipped || card.isMatched;
+    btn.textContent = visible ? card.text : "?";
+    btn.className = "card";
+    if (visible) {
+      btn.classList.add("flipped", card.language);
+      if (card.isMatched) btn.classList.add("matched");
+    }
+  }
+
+  onCardClick(index) {
+    const result = this.logic.selectCard(index);
+    this.refreshAll();
+    if (result === "mismatch") {
+      setTimeout(() => {
+        this.logic.resolveMismatch();
+        this.refreshAll();
+      }, GameGUI.MISMATCH_DELAY_MS);
+    } else if (result === "match" && this.logic.finished) {
+      setTimeout(() => this.showFinish(), 250);
+    }
+  }
+
+  exitGame() {
+    if (!confirm("게임을 종료하고 처음 화면으로 돌아갈까요?")) return;
+    clearInterval(this.timer);
+    this.onExit();
+  }
+
+  showFinish(){
+    this.showChosungPractice();
+  }
+
+  showResult() {
+    clearInterval(this.timer);
+    const seconds = this.logic.elapsedSeconds;
+    const mm = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+
+    // 기록은 1인 플레이일 때만 저장 (멀티는 비교 기준이 달라서)
+    let recordText = "";
+    if (this.logic.players.length === 1) {
+      const tries = this.logic.players[0].tries;
+      const old = RecordStore.get(this.settings.themeKey, this.settings.count);
+      const isBest = RecordStore.saveIfBest(this.settings.themeKey, this.settings.count, tries, seconds);
+      if (isBest) {
+        recordText = "🎉 새 최고 기록! Neuer Bester Rekord!";
+      } else if (old) {
+        const om = `${Math.floor(old.seconds / 60)}:${String(old.seconds % 60).padStart(2, "0")}`;
+        recordText = `최고 기록 Bester Rekord: 시도 Versuch ${old.tries}, ${om}`;
+      }
+    }
+
+    const winners = this.logic.winners.map((p) => p.name).join(", ");
+    const scores = this.logic.players
+      .map((p) => `${p.name}: ${p.score}점(Punkte), 시도 (Versuch) ${p.tries}`)
+      .join("<br>");
+    const title = this.logic.players.length === 1 ? "게임 완료! Spiel beendet!" : `승자: ${winners}`;
+
+    const overlay = document.createElement("div");
+    overlay.className = "overlay";
+    overlay.innerHTML = `
+      <div class="box">
+        <h2>${title}</h2>
+        <p>${scores}</p>
+        <p>걸린 시간 Benötigte Zeit: ${mm}</p>
+        <p>${recordText}</p>
+        <button id="practice">연습한 단어 보기<br>Geübte Wörter ansehen</button>
+        <button id="again">다시 하기<br>Nochmal spielen</button>
+        <button id="menu">처음 화면<br>Zum Startbildschirm</button>
+      </div>`;
+    document.body.appendChild(overlay);
+    overlay.querySelector("#practice").addEventListener("click", () => {
+      overlay.remove();
+      this.showChosungPractice();
+    });
+    document.body.appendChild(overlay);
+    overlay.querySelector("#again").addEventListener("click", () => {
+      overlay.remove();
+      new GameGUI(this.root, this.settings, this.onExit);
+    });
+    overlay.querySelector("#menu").addEventListener("click", () => {
+      overlay.remove();
+      this.onExit();
+    });
+  }
+
+  showChosungPractice() {
+    const quiz = Chosung.buildQuiz(this.logic.cards, 5);
+    this.root.innerHTML = "";
+
+    const wrap = document.createElement("div");
+    wrap.className = "practice";
+    wrap.innerHTML = `
+      <h2>연습한 단어들의 자음입니다.<br>어떤 단어가 생각나나요?</h2>
+      <p class="sub">Das sind die Konsonanten der geübten Wörter.<br>Welche Wörter fallen dir ein?</p>
+      <div class="quiz-list"></div>
+      <button class="practice-back">결과 보기 / Ergebnisse ansehen</button>`;
+
+    const list = wrap.querySelector(".quiz-list");
+    quiz.forEach((q) => {
+      const item = document.createElement("div");
+      item.className = "quiz-item";
+      item.innerHTML = `
+        <div class="chosung">${q.chosung}</div>
+        <button class="show-answer">정답 보기<br><small>Antwort anzeigen</small></button>
+        <div class="answer" hidden>${q.ko}<br><small>${q.de}</small></div>`;
+      const btn = item.querySelector(".show-answer");
+      const answer = item.querySelector(".answer");
+      btn.addEventListener("click", () => {
+        answer.hidden = !answer.hidden;
+      });
+      list.appendChild(item);
+    });
+    
+    wrap.querySelector(".practice-back").addEventListener("click", () => this.showResult());
+    this.root.appendChild(wrap);
+  }
+}
+;
+
+/** 시작점: 메뉴와 게임 화면을 연결한다 */
+function main() {
+  const root = document.getElementById("app");
+  new StartMenu(root, (settings) => {
+    new GameGUI(root, settings, main);
+  });
+}
+
+main();
+</script>
+</body>
+</html>
